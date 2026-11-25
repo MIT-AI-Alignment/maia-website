@@ -66,4 +66,22 @@ export const CONFIG = {
         // Leave empty to hide the Apply buttons until the form is ready.
         applicationLink: "https://airtable.com/app2QxPIfTjgZX8Ih/pagqFpIYrvzDCS8J6/form"
     },
+    // AI Safety Writing Contest (/writing-contest page). Prompts, prizes, and copy live in
+    // src/lib/writingContest.ts. Any date left empty shows as "To be announced".
+    writingContest: {
+        // Submission deadline, displayed with the time on the contest page.
+        deadlineDate: "",
+        deadlineTime: "11:59 PM ET",
+        // After this moment show the closed notice and hide the submit buttons. Use -05:00 for
+        // Eastern Standard Time (November to March) and -04:00 for daylight time.
+        deadlineAt: "",
+        // Leave empty to hide the Submit buttons until the form is ready.
+        submissionLink: "",
+        // Optional writing workshop at the MAIA office.
+        workshopDate: "",
+        workshopRsvpLink: "",
+        // When submissions open and when winners are announced, e.g. "Early February".
+        opensDate: "",
+        resultsDate: ""
+    },
 } as const;
