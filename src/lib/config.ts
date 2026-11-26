@@ -67,21 +67,19 @@ export const CONFIG = {
         applicationLink: "https://airtable.com/app2QxPIfTjgZX8Ih/pagqFpIYrvzDCS8J6/form"
     },
     // AI Safety Writing Contest (/writing-contest page). Prompts, prizes, and copy live in
-    // src/lib/writingContest.ts. Any date left empty shows as "To be announced".
+    // src/lib/writingContest.ts.
     writingContest: {
-        // Submission deadline, displayed with the time on the contest page.
-        deadlineDate: "",
+        // Submission deadline: the last Sunday before fall finals (December 14–18, 2026).
+        deadlineDate: "Sunday, December 13",
         deadlineTime: "11:59 PM ET",
         // After this moment show the closed notice and hide the submit buttons. Use -05:00 for
         // Eastern Standard Time (November to March) and -04:00 for daylight time.
-        deadlineAt: "",
+        deadlineAt: "2026-12-13T23:59:00-05:00",
         // Leave empty to hide the Submit buttons until the form is ready.
         submissionLink: "",
-        // Optional writing workshop at the MAIA office.
-        workshopDate: "",
-        workshopRsvpLink: "",
-        // When submissions open and when winners are announced, e.g. "Early February".
-        opensDate: "",
-        resultsDate: ""
+        // Co-writing sessions, shown on the page's calendar in date order. Check the organizers'
+        // calendar for conflicts before adding one. `date` is YYYY-MM-DD; `rsvpLink` is optional.
+        // Example: { date: "2026-12-05", time: "2–5 PM", location: "MAIA office", rsvpLink: "" }
+        coWriting: [] as { date: string; time: string; location: string; rsvpLink?: string }[]
     },
 } as const;

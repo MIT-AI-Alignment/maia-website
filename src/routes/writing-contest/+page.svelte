@@ -4,68 +4,79 @@
 	import newsreaderLatin from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
 	import { onMount } from 'svelte';
 	import PageLayout from '../../components/PageLayout.svelte';
+	import DeskArt from './DeskArt.svelte';
 	import { CONFIG } from '$lib/config';
 	import { WRITING_CONTEST as C } from '$lib/writingContest';
 
-	const TBA = 'To be announced';
 	const settings = CONFIG.writingContest;
-	const deadline = settings.deadlineDate
-		? `${settings.deadlineDate}, ${settings.deadlineTime}`
-		: TBA;
+	const deadline = `${settings.deadlineDate}, ${settings.deadlineTime}`;
 
 	// Include the deadline status in prerendered HTML and refresh it during long visits.
-	const deadlineMs = settings.deadlineAt ? new Date(settings.deadlineAt).getTime() : NaN;
-	const isClosed = () => Number.isFinite(deadlineMs) && Date.now() >= deadlineMs;
+	const deadlineMs = new Date(settings.deadlineAt).getTime();
+	const isClosed = () => Date.now() >= deadlineMs;
 	let closed = isClosed();
+	// Today's date in Boston (YYYY-MM-DD), filled in the browser so the calendar can mark it.
+	let today = '';
 	onMount(() => {
-		closed = isClosed();
-		const timer = setInterval(() => (closed = isClosed()), 60000);
+		const update = () => {
+			closed = isClosed();
+			today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+		};
+		update();
+		const timer = setInterval(update, 60000);
 		return () => clearInterval(timer);
 	});
 
 	$: canSubmit = Boolean(settings.submissionLink) && !closed;
 
 	const facts = [
-		{ label: 'Length', value: '1,500 words max' },
 		{ label: 'Prompts', value: `${C.prompts.length} to choose from` },
-		{ label: 'Prizes', value: '$9,000 total' },
-		{ label: 'Deadline', value: settings.deadlineDate || TBA }
+		{ label: 'First prize', value: C.prizes[0].amount },
+		{ label: 'Deadline', value: settings.deadlineDate }
 	];
 
-	const timeline = [
-		{
-			when: settings.opensDate || TBA,
-			title: 'Submissions open',
-			text: 'Choose a prompt and start reading.'
-		},
-		{
-			when: settings.workshopDate || TBA,
-			title: 'Writing workshop',
-			text: 'Optional talk and workshop at the MAIA office.'
-		},
-		{ when: deadline, title: 'Submission deadline', text: 'Submit your essay through the form.' },
-		{
-			when: settings.resultsDate || TBA,
-			title: 'Winners announced',
-			text: 'The judging panel announces the winners.'
-		}
-	];
+	// Co-writing calendar. Dates are YYYY-MM-DD and handled in UTC so they never shift by a day.
+	const toDate = (iso: string) => {
+		const [y, m, d] = iso.split('-').map(Number);
+		return new Date(Date.UTC(y, m - 1, d));
+	};
+	const formatDate = (iso: string, options: Intl.DateTimeFormatOptions) =>
+		toDate(iso).toLocaleDateString('en-US', { timeZone: 'UTC', ...options });
+	const isoOf = (date: Date) => date.toISOString().slice(0, 10);
 
-	// Copy may contain [text](url) links; split it into text and link pieces. External links
-	// open in a new tab; site links such as /aisf/ open in place.
-	function parts(text: string) {
-		const out: { text: string; href?: string; external?: boolean }[] = [];
-		let last = 0;
-		for (const m of text.matchAll(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s]*)\)/g)) {
-			if (m.index > last) out.push({ text: text.slice(last, m.index) });
-			out.push({ text: m[1], href: m[2], external: m[2].startsWith('http') });
-			last = m.index + m[0].length;
+	const sessions = [...settings.coWriting].sort((a, b) => a.date.localeCompare(b.date));
+	const sessionDays = new Set(sessions.map((s) => s.date));
+	const deadlineDay = settings.deadlineAt.slice(0, 10);
+
+	// One month grid for every month from the first session (or the deadline) to the deadline.
+	type Cell = { day: number; iso: string } | null;
+	function buildMonths() {
+		const start = toDate(sessions[0]?.date ?? deadlineDay);
+		const end = toDate(deadlineDay);
+		const months: { label: string; cells: Cell[] }[] = [];
+		const cursor = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1));
+		while (cursor <= end) {
+			const year = cursor.getUTCFullYear();
+			const month = cursor.getUTCMonth();
+			const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+			const cells: Cell[] = Array(cursor.getUTCDay()).fill(null);
+			for (let day = 1; day <= daysInMonth; day++) {
+				cells.push({ day, iso: isoOf(new Date(Date.UTC(year, month, day))) });
+			}
+			months.push({
+				label: cursor.toLocaleDateString('en-US', {
+					timeZone: 'UTC',
+					month: 'long',
+					year: 'numeric'
+				}),
+				cells
+			});
+			cursor.setUTCMonth(month + 1);
 		}
-		if (last < text.length) out.push({ text: text.slice(last) });
-		return out;
+		return months;
 	}
-
-	const pad = (n: number) => String(n).padStart(2, '0');
+	const months = buildMonths();
+	const weekdays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 </script>
 
 <svelte:head>
@@ -73,8 +84,9 @@
 </svelte:head>
 
 <PageLayout title={C.name} description={C.description} pageClass="contest-page">
+	<div class="desk-art" aria-hidden="true"><DeskArt /></div>
+
 	<header class="hero">
-		<p class="eyebrow">MIT AI Alignment</p>
 		<h1 class="title"><span>AI Safety</span> <span>Writing Contest</span></h1>
 		<p class="motivation">
 			{#each C.intro.motivation as sentence}<span>{sentence}</span>{' '}{/each}
@@ -87,7 +99,7 @@
 					href={settings.submissionLink}
 					target="_blank"
 					rel="noopener noreferrer"
-					aria-label="Open the writing contest submission form">Submit your essay</a
+					aria-label="Open the writing contest submission form">Submit your piece</a
 				>
 			{/if}
 			<a class="secondary-link" href="#prompts"
@@ -104,45 +116,33 @@
 		</dl>
 	</header>
 
-	<section id="about" class="section" aria-labelledby="about-title">
-		<h2 id="about-title">Why we’re running this</h2>
-		<div class="prose-block">
-			{#each C.about as paragraph}
-				<p>{paragraph}</p>
-			{/each}
-		</div>
-	</section>
-
 	<section id="prompts" class="section" aria-labelledby="prompts-title">
 		<h2 id="prompts-title">Prompts</h2>
 		<ol class="prompts">
-			{#each C.prompts as prompt, i}
+			{#each C.prompts as prompt}
 				<li>
-					<span class="prompt-number" aria-hidden="true">{pad(i + 1)}</span>
-					<div class="prompt-body">
-						<h3>{prompt.title}</h3>
-						{#each prompt.body as paragraph}
-							<p>
-								{#each parts(paragraph) as part}{#if part.href}<a
-											class="text-link"
-											href={part.href}
-											target={part.external ? '_blank' : undefined}
-											rel={part.external ? 'noopener noreferrer' : undefined}>{part.text}</a
-										>{:else}{part.text}{/if}{/each}
-							</p>
-						{/each}
-						{#if 'documents' in prompt}
-							<ul class="documents">
-								{#each prompt.documents as doc}
-									<li>
-										<a class="text-link" href={doc.url} target="_blank" rel="noopener noreferrer"
-											>{doc.label}</a
-										>
-									</li>
-								{/each}
-							</ul>
-						{/if}
-					</div>
+					<h3>{prompt.title}</h3>
+					{#each prompt.body as paragraph}
+						<p>{paragraph}</p>
+					{/each}
+					{#if 'ideas' in prompt}
+						<ul class="bullets">
+							{#each prompt.ideas as idea}
+								<li>{idea}</li>
+							{/each}
+						</ul>
+					{/if}
+					{#if 'documents' in prompt}
+						<ul class="bullets">
+							{#each prompt.documents as doc}
+								<li>
+									<a class="text-link" href={doc.url} target="_blank" rel="noopener noreferrer"
+										>{doc.label}</a
+									>
+								</li>
+							{/each}
+						</ul>
+					{/if}
 				</li>
 			{/each}
 		</ol>
@@ -187,74 +187,101 @@
 	<section id="judging" class="section" aria-labelledby="judging-title">
 		<h2 id="judging-title">Judging Criteria</h2>
 		<p class="note">{C.judgingIntro}</p>
-		<dl class="criteria">
+		<ul class="criteria">
 			{#each C.criteria as criterion}
+				<li>{criterion}</li>
+			{/each}
+		</ul>
+		<p class="note">{C.judgingNote}</p>
+	</section>
+
+	<section id="co-writing" class="section" aria-labelledby="co-writing-title">
+		<h2 id="co-writing-title">Co-writing sessions</h2>
+		<p class="note">{C.coWriting}</p>
+		<div class="calendar">
+			<div class="months">
+				{#each months as month}
+					<figure class="month">
+						<figcaption>{month.label}</figcaption>
+						<div class="month-grid" role="presentation">
+							{#each weekdays as weekday}
+								<span class="weekday">{weekday}</span>
+							{/each}
+							{#each month.cells as cell}
+								{#if cell}
+									<span
+										class="day"
+										class:is-session={sessionDays.has(cell.iso)}
+										class:is-deadline={cell.iso === deadlineDay}
+										class:is-today={cell.iso === today}
+										class:is-past={today !== '' && cell.iso < today}
+										title={sessionDays.has(cell.iso)
+											? 'Co-writing session'
+											: cell.iso === deadlineDay
+												? 'Submission deadline'
+												: undefined}>{cell.day}</span
+									>
+								{:else}
+									<span></span>
+								{/if}
+							{/each}
+						</div>
+					</figure>
+				{/each}
+				<p class="legend">
+					<span><i class="swatch swatch-session"></i>Co-writing session</span>
+					<span><i class="swatch swatch-deadline"></i>Deadline</span>
+				</p>
+			</div>
+			<ul class="sessions">
+				{#each sessions as session}
+					<li class:is-past={today !== '' && session.date < today}>
+						<p class="session-date">
+							{formatDate(session.date, { weekday: 'long', month: 'long', day: 'numeric' })}
+						</p>
+						<p class="session-meta">
+							{session.time} · {session.location}
+							{#if session.rsvpLink}
+								·
+								<a
+									class="text-link"
+									href={session.rsvpLink}
+									target="_blank"
+									rel="noopener noreferrer">RSVP</a
+								>
+							{/if}
+						</p>
+					</li>
+				{:else}
+					<li class="sessions-soon">Session dates coming soon.</li>
+				{/each}
+				<li class="session-deadline">
+					<p class="session-date">{settings.deadlineDate}</p>
+					<p class="session-meta">Submissions due by {settings.deadlineTime}</p>
+				</li>
+			</ul>
+		</div>
+	</section>
+
+	<section id="reading" class="section" aria-labelledby="reading-title">
+		<h2 id="reading-title">Suggested reading</h2>
+		<p class="note">{C.readingsIntro}</p>
+		<div class="readings">
+			{#each C.readings as group}
 				<div>
-					<dt>{criterion.title}</dt>
-					<dd>{criterion.question}</dd>
+					<h3>{group.group}</h3>
+					<ul class="bullets">
+						{#each group.links as link}
+							<li>
+								<a class="text-link" href={link.url} target="_blank" rel="noopener noreferrer"
+									>{link.title}</a
+								>
+							</li>
+						{/each}
+					</ul>
 				</div>
 			{/each}
-		</dl>
-	</section>
-
-	<section id="resources" class="section" aria-labelledby="resources-title">
-		<h2 id="resources-title">Workshop and reading</h2>
-		<div class="workshop">
-			<p>{C.workshop}</p>
-			<p class="workshop-when">
-				<span class="label-inline">Workshop:</span>
-				{settings.workshopDate || TBA}
-				{#if settings.workshopRsvpLink}
-					·
-					<a
-						class="text-link"
-						href={settings.workshopRsvpLink}
-						target="_blank"
-						rel="noopener noreferrer">RSVP</a
-					>
-				{/if}
-			</p>
 		</div>
-		<div class="subsection">
-			<h3 class="label">Where to start</h3>
-			<p class="note">{C.readingsIntro}</p>
-			<ul class="readings">
-				{#each C.readings as reading}
-					<li>
-						<a href={reading.url} target="_blank" rel="noopener noreferrer">
-							<span class="reading-title">{reading.title}</span>
-							<span class="reading-author">{reading.author}</span>
-						</a>
-					</li>
-				{/each}
-			</ul>
-			<p class="note">
-				{#each parts(C.readingsMore) as part}{#if part.href}<a
-							class="text-link"
-							href={part.href}
-							target={part.external ? '_blank' : undefined}
-							rel={part.external ? 'noopener noreferrer' : undefined}>{part.text}</a
-						>{:else}{part.text}{/if}{/each}
-			</p>
-		</div>
-	</section>
-
-	<section id="timeline" class="section" aria-labelledby="timeline-title">
-		<h2 id="timeline-title">Timeline</h2>
-		<ol class="timeline">
-			{#each timeline as step}
-				<li>
-					<span class="timeline-marker" aria-hidden="true"></span>
-					<div class="timeline-body">
-						<p class="timeline-when" class:tba={step.when === TBA}>{step.when}</p>
-						<div>
-							<h3>{step.title}</h3>
-							<p>{step.text}</p>
-						</div>
-					</div>
-				</li>
-			{/each}
-		</ol>
 	</section>
 
 	<section id="faq" class="section" aria-labelledby="faq-title">
@@ -263,7 +290,9 @@
 			{#each C.faq as item}
 				<details>
 					<summary>{item.q}</summary>
-					<p>{item.a}</p>
+					{#each item.a as paragraph}
+						<p>{paragraph}</p>
+					{/each}
 				</details>
 			{/each}
 		</div>
@@ -274,10 +303,8 @@
 			<p class="closing-deadline">
 				{#if closed}
 					Submissions have closed.
-				{:else if settings.deadlineDate}
-					Submit by {deadline}.
 				{:else}
-					Submission form and deadline coming soon.
+					Submit by {deadline}.
 				{/if}
 			</p>
 			{#if canSubmit}
@@ -286,7 +313,7 @@
 					href={settings.submissionLink}
 					target="_blank"
 					rel="noopener noreferrer"
-					aria-label="Open the writing contest submission form">Submit your essay</a
+					aria-label="Open the writing contest submission form">Submit your piece</a
 				>
 			{/if}
 		</div>
@@ -297,9 +324,8 @@
 </PageLayout>
 
 <style>
-	/* An editorial single column, matching the Hermes page: white page, one purple accent,
-	   Newsreader for display type, hairlines between sections. Every block shares one width
-	   (--c-measure) so text and hairlines end at the same right edge. */
+	/* An editorial single column, matching the Hermes page: one purple accent, Newsreader for
+	   display type, hairlines between sections. Every block shares one width (--c-measure). */
 	:global(main.contest-page) {
 		--c-measure: 48rem;
 		--c-bg: #ffffff;
@@ -313,6 +339,11 @@
 		--c-display: 'Newsreader Variable', 'Newsreader', Georgia, 'Times New Roman', serif;
 		--c-mono: 'IBM Plex Mono', ui-monospace, monospace;
 		--c-display-weight: 460;
+		/* Desk art: warm ivory paper, muted violet line work, a soft amber flame. */
+		--art-paper: #fbf8f2;
+		--art-ink: #8a7b9a;
+		--art-flame: #d9a85b;
+		--art-opacity: 0.75;
 
 		/* Site tokens, so the shared header and footer match this page. */
 		--maia-canvas: var(--c-bg);
@@ -333,50 +364,42 @@
 		--c-accent: #d0aaeb;
 		--c-action: #7b3a9b;
 		--c-action-hover: #8c4aad;
+		--art-paper: #1d1824;
+		--art-ink: #8f81a0;
+		--art-flame: #c99a4e;
+		--art-opacity: 0.6;
 	}
 
-	/* Faint ruled lines behind the hero, like a sheet of writing paper, fading out to the left
-	   and bottom so they never sit under text at full strength. */
-	:global(main.contest-page)::before {
-		content: '';
+	/* Background art: anchored to the right edge of the page's content area, behind the hero,
+	   fading out toward the text on the left and toward the bottom. Hidden where the column is
+	   too narrow for it to sit beside the text. */
+	.desk-art {
 		position: absolute;
-		top: 0;
-		right: 0;
-		z-index: 0;
-		width: min(100%, 60rem);
-		height: 40rem;
-		background: repeating-linear-gradient(
-			to bottom,
-			transparent 0 calc(2.25rem - 1px),
-			var(--c-accent) calc(2.25rem - 1px) 2.25rem
-		);
-		opacity: 0.12;
-		-webkit-mask-image: linear-gradient(to left, #000 20%, transparent 85%),
-			linear-gradient(to bottom, #000 40%, transparent);
+		top: 2.5rem;
+		right: -2rem;
+		z-index: -1;
+		width: min(38rem, 46vw);
+		opacity: var(--art-opacity);
+		-webkit-mask-image: linear-gradient(to left, #000 55%, transparent 98%),
+			linear-gradient(to bottom, #000 70%, transparent);
 		-webkit-mask-composite: source-in;
-		mask-image: linear-gradient(to left, #000 20%, transparent 85%),
-			linear-gradient(to bottom, #000 40%, transparent);
+		mask-image: linear-gradient(to left, #000 55%, transparent 98%),
+			linear-gradient(to bottom, #000 70%, transparent);
 		mask-composite: intersect;
 		pointer-events: none;
 	}
-	:global(.dark main.contest-page)::before {
-		opacity: 0.09;
+	@media (max-width: 69.99rem) {
+		.desk-art {
+			display: none;
+		}
 	}
 
 	/* Hero */
 	.hero {
 		container-type: inline-size;
+		position: relative;
 		max-width: var(--c-measure);
 		padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3.5rem, 8vw, 5.5rem);
-	}
-	.eyebrow {
-		margin: 0 0 1.25rem;
-		font-family: var(--c-mono);
-		font-size: 0.8125rem;
-		font-weight: 500;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--c-accent);
 	}
 	/* "Writing Contest" is the longer line (about 6.9em at this optical size); 13.5% of the hero's
 	   width keeps it inside the column on the narrowest phones. */
@@ -420,6 +443,7 @@
 		}
 	}
 	.lede {
+		max-width: 36rem;
 		margin: 1.5rem 0 0;
 		font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
 		line-height: 1.6;
@@ -444,20 +468,28 @@
 		text-underline-offset: 0.2em;
 	}
 
-	/* Key facts: four short label and value pairs between hairlines. */
+	/* Key facts: short label and value pairs between hairlines; stacked on phones. */
 	.facts {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
 		margin: 2.75rem 0 0;
 		border-block: 1px solid var(--c-line);
+		background: var(--c-bg);
 	}
 	.facts > div {
-		padding: 1rem 1rem 1rem 0;
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.85rem 0;
 	}
-	.facts > div:nth-child(n + 3) {
+	.facts > div + div {
 		border-top: 1px solid var(--c-line);
 	}
-	.facts dt {
+	.facts dt,
+	.prize-place,
+	.month figcaption,
+	.weekday,
+	.legend {
 		font-family: var(--c-mono);
 		font-size: 0.75rem;
 		font-weight: 500;
@@ -466,7 +498,7 @@
 		color: var(--c-ink-2);
 	}
 	.facts dd {
-		margin: 0.3rem 0 0;
+		margin: 0;
 		font-family: var(--c-display);
 		font-size: 1.375rem;
 		font-variation-settings: 'opsz' 24;
@@ -474,16 +506,21 @@
 		line-height: 1.2;
 		color: var(--c-ink);
 	}
-	@container (min-width: 40rem) {
+	@container (min-width: 36rem) {
 		.facts {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
+			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
-		.facts > div:nth-child(n + 3) {
-			border-top: 0;
+		.facts > div {
+			display: block;
+			padding: 1rem 1rem 1rem 0;
 		}
 		.facts > div + div {
 			padding-left: 1.25rem;
+			border-top: 0;
 			border-left: 1px solid var(--c-line);
+		}
+		.facts dd {
+			margin-top: 0.3rem;
 		}
 	}
 
@@ -492,7 +529,7 @@
 		container-type: inline-size;
 		display: grid;
 		max-width: var(--c-measure);
-		gap: 1.75rem;
+		gap: 1.5rem;
 		padding-top: clamp(2rem, 4vw, 2.75rem);
 		border-top: 1px solid var(--c-line);
 		scroll-margin-top: calc(var(--header-height, 4rem) + 1rem);
@@ -501,7 +538,7 @@
 		min-width: 0;
 	}
 	.section + .section {
-		margin-top: clamp(4rem, 8vw, 6rem);
+		margin-top: clamp(3rem, 6vw, 4.5rem);
 	}
 	h2 {
 		margin: 0;
@@ -513,104 +550,66 @@
 		color: var(--c-ink);
 		text-wrap: balance;
 	}
-	h2 + .note {
-		margin-top: -0.75rem;
-	}
-	.note,
-	.prose-block p {
+	.note {
 		margin: 0;
-		font-size: 1.125rem;
+		font-size: 1.0625rem;
 		line-height: 1.65;
 		color: var(--c-ink-2);
 		text-wrap: pretty;
 	}
+	h2 + .note {
+		margin-top: -0.5rem;
+	}
 	.note.small {
 		font-size: 1rem;
 	}
-	.prose-block {
-		display: grid;
-		gap: 1rem;
+	.bullets {
+		margin: 0.6rem 0 0;
+		padding-left: 1.25rem;
+		list-style: disc;
 	}
-	.subsection {
-		display: grid;
-		gap: 1rem;
+	.bullets li {
+		margin-top: 0.3rem;
+		font-size: 1.0625rem;
+		line-height: 1.55;
+		color: var(--c-ink-2);
 	}
-	.label,
-	.label-inline {
-		margin: 0;
-		font-family: var(--c-mono);
-		font-size: 0.8125rem;
-		font-weight: 500;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+	.bullets li::marker {
 		color: var(--c-accent);
 	}
-	.label-inline {
-		margin-right: 0.35rem;
-	}
 
-	/* Prompts: a large serif numeral beside each prompt. */
+	/* Prompts */
 	.prompts {
-		display: grid;
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 	.prompts > li {
-		display: grid;
-		grid-template-columns: 3rem minmax(0, 1fr);
-		gap: 1rem;
-		padding-block: 1.75rem;
+		padding-block: 1.5rem;
 		border-bottom: 1px solid var(--c-line);
 	}
 	.prompts > li:first-child {
-		padding-top: 0.25rem;
+		padding-top: 0;
 	}
 	.prompts > li:last-child {
 		border-bottom: 0;
 		padding-bottom: 0;
 	}
-	.prompt-number {
-		font-family: var(--c-display);
-		font-size: 2rem;
-		font-variation-settings: 'opsz' 48;
-		font-weight: 360;
-		line-height: 1;
-		color: var(--c-accent);
-	}
-	.prompt-body h3 {
-		margin: 0.2rem 0 0;
+	.prompts h3 {
+		margin: 0;
 		font-family: var(--c-display);
 		font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
 		font-variation-settings: 'opsz' 32;
 		font-weight: var(--c-display-weight);
 		line-height: 1.2;
-		color: var(--c-ink);
+		color: var(--c-accent);
 	}
-	.prompt-body p {
-		margin: 0.65rem 0 0;
+	.prompts p {
+		margin: 0.6rem 0 0;
 		font-size: 1.0625rem;
 		line-height: 1.65;
 		color: var(--c-ink-2);
 		text-wrap: pretty;
-	}
-	.documents {
-		margin: 0.75rem 0 0;
-		padding-left: 1.25rem;
-		list-style: disc;
-	}
-	.documents li {
-		margin-top: 0.35rem;
-		font-size: 1.0625rem;
-		line-height: 1.55;
-	}
-	@container (min-width: 36rem) {
-		.prompts > li {
-			grid-template-columns: 4.5rem minmax(0, 1fr);
-		}
-		.prompt-number {
-			font-size: 2.75rem;
-		}
 	}
 
 	/* Label and value rows */
@@ -678,14 +677,6 @@
 	.podium li:first-child .prize-amount {
 		font-weight: 460;
 	}
-	.prize-place {
-		font-family: var(--c-mono);
-		font-size: 0.75rem;
-		font-weight: 500;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--c-ink-2);
-	}
 	.special dt {
 		display: flex;
 		flex-direction: column;
@@ -695,160 +686,166 @@
 		color: var(--c-accent);
 	}
 
-	/* Judging criteria: each title in bold with its guiding question beneath, in two columns
-	   where there is room. */
+	/* Judging criteria: the titles in a row between hairlines, like the key facts. */
 	.criteria {
 		display: grid;
-		gap: 1.5rem 2rem;
 		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-block: 1px solid var(--c-line);
 	}
-	.criteria dt {
-		font-size: 1.0625rem;
-		font-weight: 600;
-		line-height: 1.4;
+	.criteria li {
+		padding: 0.9rem 0;
+		font-family: var(--c-display);
+		font-size: 1.375rem;
+		font-variation-settings: 'opsz' 24;
+		font-weight: var(--c-display-weight);
+		line-height: 1.2;
 		color: var(--c-ink);
 	}
-	.criteria dd {
-		margin: 0.3rem 0 0;
-		font-size: 1.0625rem;
-		line-height: 1.6;
-		color: var(--c-ink-2);
+	.criteria li + li {
+		border-top: 1px solid var(--c-line);
 	}
 	@container (min-width: 36rem) {
 		.criteria {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+		.criteria li + li {
+			padding-left: 1.25rem;
+			border-top: 0;
+			border-left: 1px solid var(--c-line);
 		}
 	}
 
-	/* Workshop and readings */
-	.workshop {
+	/* Co-writing calendar: month grids beside the list of sessions where there is room. */
+	.calendar {
 		display: grid;
-		gap: 0.75rem;
-		padding: clamp(1.25rem, 4cqi, 1.75rem);
+		gap: 1.75rem;
+	}
+	.months {
+		display: grid;
+		gap: 1.25rem;
+		align-content: start;
+	}
+	.month {
+		margin: 0;
+	}
+	.month figcaption {
+		margin-bottom: 0.6rem;
+		color: var(--c-ink);
+	}
+	.month-grid {
+		display: grid;
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+		gap: 2px;
+		max-width: 20rem;
+	}
+	.weekday {
+		padding-bottom: 0.25rem;
+		font-size: 0.6875rem;
+		text-align: center;
+	}
+	.day {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 1;
+		font-size: 0.9375rem;
+		font-variant-numeric: tabular-nums;
+		color: var(--c-ink);
 		background: var(--c-fill);
 	}
-	.workshop p {
+	.day.is-past {
+		opacity: 0.45;
+	}
+	.day.is-today {
+		box-shadow: inset 0 0 0 1.5px var(--c-ink);
+	}
+	.day.is-session {
+		background: var(--c-accent);
+		color: var(--c-bg);
+		font-weight: 600;
+	}
+	.day.is-deadline {
+		background: var(--c-bg);
+		box-shadow: inset 0 0 0 2px var(--c-accent);
+		color: var(--c-accent);
+		font-weight: 700;
+	}
+	.legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.25rem;
 		margin: 0;
-		font-size: 1.0625rem;
-		line-height: 1.65;
-		color: var(--c-ink-2);
+		font-size: 0.6875rem;
 	}
-	.workshop .workshop-when {
-		color: var(--c-ink);
-		font-weight: 500;
+	.legend span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
 	}
-	.readings {
+	.swatch {
+		display: inline-block;
+		width: 0.8rem;
+		height: 0.8rem;
+	}
+	.swatch-session {
+		background: var(--c-accent);
+	}
+	.swatch-deadline {
+		box-shadow: inset 0 0 0 2px var(--c-accent);
+	}
+	.sessions {
 		margin: 0;
 		padding: 0;
 		list-style: none;
 		border-top: 1px solid var(--c-line);
 	}
-	.readings li {
+	.sessions li {
+		padding-block: 0.85rem;
 		border-bottom: 1px solid var(--c-line);
 	}
-	.readings a {
-		display: grid;
-		gap: 0.15rem;
-		padding-block: 0.85rem;
-		color: inherit;
-		text-decoration: none;
+	.sessions li.is-past {
+		opacity: 0.5;
 	}
-	.reading-title {
-		font-family: var(--c-display);
-		font-size: 1.25rem;
-		font-variation-settings: 'opsz' 24;
-		font-weight: var(--c-display-weight);
-		line-height: 1.3;
-		color: var(--c-ink);
-	}
-	.reading-title::after {
-		content: ' ↗';
-		font-family: var(--c-mono);
-		font-size: 0.8em;
-		color: var(--c-accent);
-	}
-	.reading-author {
-		font-size: 0.9375rem;
-		line-height: 1.5;
-		color: var(--c-ink-2);
-	}
-	.readings a:hover .reading-title {
-		color: var(--c-accent);
-	}
-	.readings a:focus-visible {
-		outline: 2px solid var(--c-accent);
-		outline-offset: 2px;
-	}
-
-	/* Timeline: a thin vertical line with a small square marker for each step. */
-	.timeline {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.timeline li {
-		position: relative;
-		display: grid;
-		grid-template-columns: 1.5rem minmax(0, 1fr);
-		column-gap: 1rem;
-		padding-bottom: 1.75rem;
-	}
-	.timeline li:last-child {
-		padding-bottom: 0;
-	}
-	.timeline li::before {
-		content: '';
-		position: absolute;
-		top: 1.2rem;
-		bottom: -0.5rem;
-		left: calc(0.75rem - 0.5px);
-		width: 1px;
-		background: var(--c-line);
-	}
-	.timeline li:last-child::before {
-		display: none;
-	}
-	.timeline-marker {
-		position: relative;
-		z-index: 1;
-		width: 0.625rem;
-		height: 0.625rem;
-		margin: 0.5rem auto 0;
-		border: 1.5px solid var(--c-ink);
-		background: var(--c-bg);
-	}
-	.timeline-body {
-		display: grid;
-		gap: 0.15rem;
-	}
-	.timeline-when {
-		margin: 0;
-		font-size: 1rem;
-		font-weight: 500;
-		line-height: 1.6;
-		color: var(--c-ink-2);
-	}
-	.timeline-when.tba {
-		font-style: italic;
-	}
-	.timeline h3 {
+	.session-date {
 		margin: 0;
 		font-size: 1.0625rem;
 		font-weight: 600;
-		line-height: 1.6;
+		line-height: 1.4;
 		color: var(--c-ink);
 	}
-	.timeline-body p:not(.timeline-when) {
-		margin: 0.1rem 0 0;
+	.session-meta {
+		margin: 0.15rem 0 0;
+		font-size: 1rem;
+		line-height: 1.5;
+		color: var(--c-ink-2);
+	}
+	.session-deadline .session-date {
+		color: var(--c-accent);
+	}
+	.sessions-soon {
 		font-size: 1.0625rem;
-		line-height: 1.6;
+		font-style: italic;
 		color: var(--c-ink-2);
 	}
 	@container (min-width: 40rem) {
-		.timeline-body {
-			grid-template-columns: 12rem minmax(0, 1fr);
-			column-gap: 1.5rem;
+		.calendar {
+			grid-template-columns: 18rem minmax(0, 1fr);
+			gap: 2.5rem;
 		}
+	}
+
+	/* Suggested reading: one short bulleted list per prompt. */
+	.readings {
+		display: grid;
+		gap: 1.5rem;
+	}
+	.readings h3 {
+		margin: 0;
+		font-size: 1.0625rem;
+		font-weight: 600;
+		line-height: 1.4;
+		color: var(--c-ink);
 	}
 
 	/* FAQ: native disclosure rows between hairlines. */
@@ -888,10 +885,14 @@
 		outline-offset: 2px;
 	}
 	.faq details p {
-		margin: 0 0 1.25rem;
+		margin: 0 0 1rem;
 		font-size: 1.0625rem;
 		line-height: 1.65;
 		color: var(--c-ink-2);
+		text-wrap: pretty;
+	}
+	.faq details p:last-child {
+		margin-bottom: 1.25rem;
 	}
 
 	/* Buttons and links */
@@ -944,7 +945,7 @@
 		justify-items: start;
 		gap: 1.5rem;
 		max-width: var(--c-measure);
-		margin: clamp(4rem, 8vw, 6rem) 0 clamp(2rem, 5vw, 4rem);
+		margin: clamp(3rem, 6vw, 4.5rem) 0 clamp(2rem, 5vw, 4rem);
 		padding-top: clamp(2rem, 4vw, 2.75rem);
 		border-top: 1px solid var(--c-line);
 	}
