@@ -76,7 +76,7 @@ export const CONFIG = {
         // Eastern Standard Time (November to March) and -04:00 for daylight time.
         deadlineAt: "2026-12-13T23:59:00-05:00",
         // Leave empty to hide the Submit buttons until the form is ready.
-        submissionLink: "",
+        submissionLink: "https://airtable.com/appUgSgiVhJcpiV8P/pagcfiwyj8p1uFVWG/form",
         // Co-writing sessions, shown on the page's calendar in date order. Check the organizers'
         // calendar for conflicts before adding one. `date` is YYYY-MM-DD; `rsvpLink` is optional.
         // Example: { date: "2026-12-05", time: "2–5 PM", location: "MAIA office", rsvpLink: "" }
