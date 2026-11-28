@@ -28,6 +28,8 @@
 	});
 
 	$: canSubmit = Boolean(settings.submissionLink) && !closed;
+	// Until the form link is set, show a disabled placeholder button in its place.
+	$: formPending = !settings.submissionLink && !closed;
 
 	const facts = [
 		{ label: 'Prompts', value: `${C.prompts.length} to choose from` },
@@ -100,6 +102,10 @@
 					target="_blank"
 					rel="noopener noreferrer"
 					aria-label="Open the writing contest submission form">Submit your piece</a
+				>
+			{:else if formPending}
+				<span class="action-button action-button-pending" aria-disabled="true"
+					>Submission form coming soon</span
 				>
 			{/if}
 			<a class="secondary-link" href="#prompts"
@@ -314,6 +320,10 @@
 					target="_blank"
 					rel="noopener noreferrer"
 					aria-label="Open the writing contest submission form">Submit your piece</a
+				>
+			{:else if formPending}
+				<span class="action-button action-button-large action-button-pending" aria-disabled="true"
+					>Submission form coming soon</span
 				>
 			{/if}
 		</div>
@@ -918,6 +928,13 @@
 	.secondary-link:focus-visible {
 		outline: 2px solid var(--c-action);
 		outline-offset: 3px;
+	}
+	.action-button-pending,
+	.action-button-pending:hover {
+		background: var(--c-fill);
+		color: var(--c-ink-2);
+		box-shadow: inset 0 0 0 1px var(--c-line);
+		cursor: default;
 	}
 	.action-button-large {
 		padding: 1.05rem 2.75rem;

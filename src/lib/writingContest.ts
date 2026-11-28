@@ -102,13 +102,13 @@ export const WRITING_CONTEST = {
 		{
 			label: 'Format',
 			value:
-				'Submit a PDF through the submission form, with a title and a list of the works you cite. Leave your name off the PDF: submissions are anonymized before judging, and the form collects your details separately.'
+				'Submit a PDF through the submission form, with a title and a list of the works you cite.'
 		}
 	],
 
 	// Judging: the panel, the criteria (titles only), and a note on how to read them.
 	judgingIntro:
-		'Anonymized submissions are evaluated by a panel of MIT faculty, MAIA leadership, and researchers from the Cambridge Boston Alignment Initiative (CBAI) on:',
+		'Submissions are evaluated by a panel of MIT faculty, MAIA leadership, and researchers from the Cambridge Boston Alignment Initiative (CBAI) on:',
 	criteria: ['Clarity & Specificity', 'Quality of Reasoning', 'Originality'],
 	judgingNote:
 		'A piece doesn’t need a brand-new idea to win: a clear explainer of an important idea in AI safety can be just as strong.',
