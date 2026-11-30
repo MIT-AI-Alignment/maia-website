@@ -1,5 +1,6 @@
-<script>
+<script lang="ts">
 	import { CONFIG } from '$lib/config';
+	import fellows from '$lib/fall-2026-fellows.json';
 	import Button from '../../components/Button.svelte';
 </script>
 
@@ -37,12 +38,9 @@
 		<strong>Applications for Fall 2026 AISF are closed.</strong>
 		The eight-week fellowship began the week of September 28.
 	</p>
-	<div class="mt-8">
+	<div class="mt-8 flex items-stretch gap-3 text-center">
 		<Button text="Interest for Spring 2027" type="purple" href={CONFIG.aisf_ml.interestFormLink}
 			target="_blank" rel="noopener noreferrer" />
-	</div>
-	<!-- Shown regardless of whether applications are open. -->
-	<div class="mt-4">
 		<Button
 			text="See the curriculum"
 			icon="fa-solid fa-book-open"
@@ -51,4 +49,71 @@
 			href="/aisf/"
 		/>
 	</div>
+
+	{#if fellows.length}
+		<section id="fall-2026-fellows" aria-label="Fall 2026 Fellows" class="mt-6 scroll-mt-24">
+			<details class="fellows-box">
+				<summary>
+					<span class="font-heading">Fall 2026 Fellows</span>
+					<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+				</summary>
+				<div class="fellows-content">
+					<p>The following people attended six or more of the eight sessions.</p>
+					<ul role="list" class="fellow-names mt-4 columns-1 gap-6 text-sm leading-6 sm:columns-2 lg:columns-4">
+						{#each fellows as name (name)}
+							<li class="break-inside-avoid pb-1">{name}</li>
+						{/each}
+					</ul>
+				</div>
+			</details>
+		</section>
+	{/if}
 </section>
+
+<style>
+	.fellows-box {
+		border: 1px solid var(--maia-border);
+		border-radius: 8px;
+		background: var(--maia-card);
+	}
+
+	summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.875rem 1rem;
+		list-style: none;
+		cursor: pointer;
+		color: var(--maia-accent);
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	summary:focus-visible {
+		outline: 2px solid var(--maia-accent);
+		outline-offset: 2px;
+		border-radius: 8px;
+	}
+
+	summary i {
+		font-size: 0.8rem;
+	}
+
+	.fellows-box[open] summary i {
+		transform: rotate(180deg);
+	}
+
+	.fellows-content {
+		border-top: 1px solid var(--maia-border);
+		padding: 1rem;
+	}
+
+	.fellow-names {
+		margin-left: 0;
+		padding-left: 0;
+		list-style: none;
+	}
+</style>
