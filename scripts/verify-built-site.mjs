@@ -46,7 +46,7 @@ for (const name of ['Roman Ross', 'Jason Chin', 'Ionut Stan']) {
   assert.ok(home.includes(name), `Homepage missing ${name}`);
   assert.ok(about.includes(name), `About missing ${name}`);
 }
-assert.ok(home.includes('https://calendar.app.google/GL1Zcbd9FEFQTQPr9'));
+assert.ok(home.includes('https://calendly.com/noponupu/30min'));
 assert.doesNotMatch(home, /Ionut Gabriel Stan/);
 const fellows = JSON.parse(read('src/lib/fellowsSummer2026.json'));
 assert.equal(new Set(fellows.map(person => person.name)).size, fellows.length);
