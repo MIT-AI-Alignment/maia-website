@@ -30,6 +30,7 @@ export const NAVIGATION_ITEMS = [
 		dropdownItems: [
 			{ href: '/getinvolved#aisf', label: 'AI Safety Fundamentals' },
 			{ href: '/hermes/', label: 'Hermes Fellowship' },
+			{ href: '/doing-good/', label: 'Doing Good Reading Group' },
 			{ href: '/getinvolved#membership', label: 'Membership' },
 			{ href: '/getinvolved#workshops', label: 'Workshops' },
 			{ href: '/getinvolved#bootcamps', label: 'Bootcamps' }

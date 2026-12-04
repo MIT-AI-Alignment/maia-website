@@ -66,4 +66,10 @@ export const CONFIG = {
         // Leave empty to hide the Apply buttons until the form is ready.
         applicationLink: "https://airtable.com/app2QxPIfTjgZX8Ih/pagqFpIYrvzDCS8J6/form"
     },
+    // Doing Good in the Age of AGI reading group (/doing-good page). Copy lives in the page file.
+    doingGood: {
+        // General MAIA interest form, shown while applications are closed.
+        interestFormLink: "https://airtable.com/app3u6UqyNPuDm3bn/pagGaVOc5VOJO8pIF/form",
+        syllabusLink: "https://docs.google.com/document/d/1WkOK42lTGx-til2rAZqH3caxaJ8MaT-FNtwryNrphXc/edit?tab=t.0"
+    },
 } as const;
