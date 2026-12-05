@@ -24,20 +24,20 @@ export const WRITING_CONTEST = {
 		{
 			title: 'Preparing for the intelligence explosion',
 			body: [
-				'AI capabilities may soon grow far faster than our institutions, our technologies, and our own lives can adapt. How should we prepare?',
-				'You have a lot of liberty to explore this question in different ways. You might write about:'
+				'AI capabilities have rapidly grown over the recent years and may continue to grow far faster than our institutions, our technologies, and our own lives can adapt. How should we prepare?',
+				'Examples of angles that you could approach this problem from include:'
 			],
 			ideas: [
-				'Problems the world is neglecting that will become pressing as AI transforms it',
-				'How your own life and plans have adapted, and how you are thinking about the years ahead',
-				'An ideal system of governance, or how our institutions should respond',
-				'How you imagine society will be different, and what that means for what we do now',
-				'Any number of other angles'
+				'A problem the world is neglecting that will become pressing as AI transforms it',
+				'How your own life, plans, and outlook have changed',
+				'How an institution should respond',
+				'How you imagine society will be different, and what we should do to adapt'
 			]
 		},
 		{
 			title: 'AI constitutions',
 			body: [
+				'An AI constitution is a document that contains a set of rules, values, guidelines, and behavioral principles used to guide how AI agents act and respond to users.',
 				'Pick one of the documents below. Where do you think it is wrong? Make the case using a concrete example.'
 			],
 			documents: [
@@ -56,7 +56,7 @@ export const WRITING_CONTEST = {
 		{
 			title: 'The overlooked question',
 			body: [
-				'What is the most important AI safety problem nobody is working on? Or: what is the question about AI’s future you think about most, and rarely see addressed?'
+				'What is the most important problem posed by advanced AI that isn’t getting enough attention? Or: what is the question about AI’s future you think about most, and rarely see addressed?'
 			]
 		}
 	],
