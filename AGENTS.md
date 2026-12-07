@@ -20,6 +20,7 @@
 | Semester programs, including AISF and partner programs | `src/lib/programHistory.ts` |
 | Hermes Fellowship page (`/hermes/`): copy and mentor profiles | `src/lib/hermes.ts`; deadline and form link in `CONFIG.hermes` |
 | Doing Good in the Age of AGI reading group page (`/doing-good/`): copy and closed notice | `src/routes/doing-good/+page.svelte`; interest form and syllabus links in `CONFIG.doingGood` |
+| AI Safety Writing Contest page (`/writing-contest/`): prompts, prizes, and copy | `src/lib/writingContest.ts`; deadline, submission form link, and co-writing sessions in `CONFIG.writingContest` |
 | Event photos, attendance, collections/categories | `src/lib/eventMedia.ts`, `eventAttendance.ts`, `eventCollections.ts`, `semesterTimeline.ts` |
 | Local images and merch files | `static/images/`, `static/merch/` |
 

@@ -4,7 +4,7 @@ export const prerender = true;
 
 // Public content pages only; campaign redirects and the demo blog are omitted.
 const paths = [
-	'/', '/about/', '/getinvolved/', '/hermes/', '/doing-good/', '/events/', '/events/semester/', '/initiatives/', '/resources/',
+	'/', '/about/', '/getinvolved/', '/hermes/', '/doing-good/', '/writing-contest/', '/events/', '/events/semester/', '/initiatives/', '/resources/',
 	'/resources/mit-classes/', '/resources/faculty-labs/', '/resources/fellowships/',
 	'/resources/merch/', '/donate/',
 	'/initiatives/caip-exhibition/', '/initiatives/caip-exhibition/phone-lines/',

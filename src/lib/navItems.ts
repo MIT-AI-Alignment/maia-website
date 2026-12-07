@@ -11,7 +11,8 @@ export const NAVIGATION_ITEMS = [
 		dropdownItems: [
 			{ href: '/events/#highlights', label: 'Highlights' },
 			{ href: '/events/#upcoming', label: 'Upcoming events' },
-			{ href: '/events/#past', label: 'Past events & initiatives' }
+			{ href: '/events/#past', label: 'Past events & initiatives' },
+			{ href: '/writing-contest/', label: 'Writing Contest' }
 		]
 	},
 	{
