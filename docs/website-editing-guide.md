@@ -54,6 +54,7 @@ Paths below are relative to the repository root.
 | Archived AISF curricula | `src/routes/aisf/spring-2026/`, `src/routes/aisf/summer-2026/` |
 | Hermes program and mentors | [`src/lib/hermes.ts`](../src/lib/hermes.ts); application settings in `CONFIG.hermes` |
 | Doing Good in the Age of AGI reading group | [`src/routes/doing-good/+page.svelte`](../src/routes/doing-good/+page.svelte); interest form and syllabus links in `CONFIG.doingGood` |
+| Writing contest prompts, prizes, and copy | [`src/lib/writingContest.ts`](../src/lib/writingContest.ts); deadline, submission form link, and co-writing sessions in `CONFIG.writingContest` |
 | Held programs and partner programs | [`src/lib/programHistory.ts`](../src/lib/programHistory.ts) |
 | Event photos, attendance, categories, collections | `src/lib/eventMedia.ts`, `eventAttendance.ts`, `eventCollections.ts`, `semesterTimeline.ts` |
 | Member and alumni research | [`src/lib/researchShowcase.ts`](../src/lib/researchShowcase.ts) |
