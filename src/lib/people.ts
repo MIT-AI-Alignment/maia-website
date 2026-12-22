@@ -494,15 +494,14 @@ export const PEOPLE: Record<string, Person> = {
 	'jurgis-kemeklis': {
 		id: 'jurgis-kemeklis',
 		name: 'Jurgis Kemeklis',
-		position: 'Exec Board Member',
+		position: '',
 		imageUrl: 'https://ca.slack-edge.com/T040KLU5EHM-U09FX8P4TF0-ba6bbeca07d6-512',
 		mitEmail: 'kemeklis@mit.edu',
 		calendly: 'https://cal.com/jurgis/30min',
 		linkedin: 'https://www.linkedin.com/in/jurgis-kemeklis-739b73236/',
-		isExec: true,
+		isExec: false,
 		isOrg: false,
 		isActive: true,
-		execOrder: 2,
 	},
 
 	'ionut-gabriel-stan': {
