@@ -78,7 +78,7 @@ export const PEOPLE: Record<string, Person> = {
 		isExec: true,
 		isOrg: false,
 		isActive: true,
-		execOrder: 3,
+		execOrder: 6,
 		linkedin: 'https://www.linkedin.com/in/roman-ross/',
 		calendly: 'https://cal.com/roman-ross',
 	},
@@ -93,7 +93,7 @@ export const PEOPLE: Record<string, Person> = {
 		isExec: true,
 		isOrg: false,
 		isActive: true,
-		execOrder: 4,
+		execOrder: 5,
 		linkedin: 'https://www.linkedin.com/in/jasonchin9/',
 		personalPage: 'https://jasonchin.dev',
 	},
@@ -108,7 +108,7 @@ export const PEOPLE: Record<string, Person> = {
 		calendly: 'https://cal.com/ionel-chiosa',
 		isExec: true,
 		isActive: true,
-		execOrder: 5,
+		execOrder: 7,
 	},
 
 
@@ -215,7 +215,7 @@ export const PEOPLE: Record<string, Person> = {
 		isExec: true,
 		isOrg: false,
 		isActive: true,
-		execOrder: 7,
+		execOrder: 3,
 		mitEmail: 'aprilsun@mit.edu',
 		linkedin: 'https://www.linkedin.com/in/april-sun-67b89b279/',
 	},
@@ -390,7 +390,7 @@ export const PEOPLE: Record<string, Person> = {
 		isExec: true,
 		isOrg: false,
 		isActive: true,
-		execOrder: 8,
+		execOrder: 4,
 		mitEmail: 'djzhang@mit.edu',
 	},
 
@@ -515,7 +515,7 @@ export const PEOPLE: Record<string, Person> = {
 		isExec: true,
 		isOrg: false,
 		isActive: true,
-		execOrder: 6,
+		execOrder: 2,
 	},
 
 	'reshma-kosaraju': {
