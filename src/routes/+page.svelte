@@ -308,11 +308,14 @@
 	}
 
 	.team-list {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1.5rem 1.5rem;
+		--team-columns: 3;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 1.5rem;
 	}
 	.team-person {
+		flex: 0 0 calc((100% - 1.5rem * (var(--team-columns) - 1)) / var(--team-columns));
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -386,17 +389,17 @@
 		outline-offset: 4px;
 	}
 	.team-email {
-		grid-column: 1 / -1;
+		flex-basis: 100%;
 		text-align: center;
 	}
 	@media (max-width: 900px) {
 		.team-list {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+			--team-columns: 2;
 		}
 	}
 	@media (max-width: 600px) {
 		.team-list {
-			grid-template-columns: minmax(0, 1fr);
+			--team-columns: 1;
 		}
 	}
 </style>

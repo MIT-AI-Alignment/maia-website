@@ -78,7 +78,7 @@ export const PEOPLE: Record<string, Person> = {
 		isExec: true,
 		isOrg: false,
 		isActive: true,
-		execOrder: 3,
+		execOrder: 7,
 		linkedin: 'https://www.linkedin.com/in/roman-ross/',
 		calendly: 'https://cal.com/roman-ross',
 	},
@@ -93,7 +93,7 @@ export const PEOPLE: Record<string, Person> = {
 		isExec: true,
 		isOrg: false,
 		isActive: true,
-		execOrder: 4,
+		execOrder: 6,
 		linkedin: 'https://www.linkedin.com/in/jasonchin9/',
 		personalPage: 'https://jasonchin.dev',
 	},
@@ -108,7 +108,7 @@ export const PEOPLE: Record<string, Person> = {
 		calendly: 'https://cal.com/ionel-chiosa',
 		isExec: true,
 		isActive: true,
-		execOrder: 5,
+		execOrder: 4,
 	},
 
 
@@ -210,10 +210,12 @@ export const PEOPLE: Record<string, Person> = {
 	'april-sun': {
 		id: 'april-sun',
 		name: 'April Sun',
+		position: 'Exec Board Member',
 		imageUrl: '/images/people/april-sun-fall-2026.jpg',
-		isExec: false,
-		isOrg: true,
+		isExec: true,
+		isOrg: false,
 		isActive: true,
+		execOrder: 2,
 		mitEmail: 'aprilsun@mit.edu',
 		linkedin: 'https://www.linkedin.com/in/april-sun-67b89b279/',
 	},
@@ -383,11 +385,12 @@ export const PEOPLE: Record<string, Person> = {
 	'david-zhang': {
 		id: 'david-zhang',
 		name: 'David Zhang',
-		position: '',
-		imageUrl: 'https://ca.slack-edge.com/T040KLU5EHM-U09FWMK9NV6-eea6255beea8-512',
-		isExec: false,
-		isOrg: true,
+		position: 'Exec Board Member',
+		imageUrl: '/images/people/david-zhang-fall-2026.jpg',
+		isExec: true,
+		isOrg: false,
 		isActive: true,
+		execOrder: 3,
 		mitEmail: 'djzhang@mit.edu',
 	},
 
@@ -491,15 +494,14 @@ export const PEOPLE: Record<string, Person> = {
 	'jurgis-kemeklis': {
 		id: 'jurgis-kemeklis',
 		name: 'Jurgis Kemeklis',
-		position: 'Exec Board Member',
+		position: '',
 		imageUrl: 'https://ca.slack-edge.com/T040KLU5EHM-U09FX8P4TF0-ba6bbeca07d6-512',
 		mitEmail: 'kemeklis@mit.edu',
 		calendly: 'https://cal.com/jurgis/30min',
 		linkedin: 'https://www.linkedin.com/in/jurgis-kemeklis-739b73236/',
-		isExec: true,
+		isExec: false,
 		isOrg: false,
 		isActive: true,
-		execOrder: 2,
 	},
 
 	'ionut-gabriel-stan': {
@@ -513,7 +515,7 @@ export const PEOPLE: Record<string, Person> = {
 		isExec: true,
 		isOrg: false,
 		isActive: true,
-		execOrder: 6,
+		execOrder: 5,
 	},
 
 	'reshma-kosaraju': {
